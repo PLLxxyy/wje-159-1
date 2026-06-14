@@ -6,7 +6,7 @@ interface Props {
   ranks: DestinationRank[];
 }
 
-const RING_COLORS = ["#00d4ff", "#1a2a3a"];
+const RING_COLORS = ["#00d4ff", "#ff4444"];
 
 export default function StatsPanel({ stats, ranks }: Props) {
   const onTimeData = [
@@ -33,6 +33,13 @@ export default function StatsPanel({ stats, ranks }: Props) {
             <div className="stat-label">今日发车数</div>
           </div>
           <div className="stat-box">
+            <div className="stat-value" style={{ color: "#ff6666", textShadow: "0 0 10px rgba(255, 68, 68, 0.3)" }}>{stats.delayedCount}</div>
+            <div className="stat-label" style={{ color: "#aa6666" }}>晚点列车数</div>
+          </div>
+        </div>
+
+        <div className="stat-row">
+          <div className="stat-box" style={{ gridColumn: "1 / -1" }}>
             <div className="stat-value">{stats.currentPassengers.toLocaleString()}</div>
             <div className="stat-label">当前在站人数</div>
           </div>
@@ -68,6 +75,14 @@ export default function StatsPanel({ stats, ranks }: Props) {
               </div>
               <div style={{ fontSize: 11, color: "#5588aa", marginTop: 4 }}>
                 全路列车准点运行
+              </div>
+              <div style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid rgba(255, 68, 68, 0.15)" }}>
+                <span style={{ fontSize: 18, fontWeight: 700, color: "#ff4444" }}>
+                  {(100 - stats.onTimeRate).toFixed(1)}%
+                </span>
+                <span style={{ fontSize: 11, color: "#aa6666", marginLeft: 6 }}>
+                  晚点率
+                </span>
               </div>
             </div>
           </div>

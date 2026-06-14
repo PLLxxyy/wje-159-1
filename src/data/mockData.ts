@@ -27,7 +27,7 @@ function generateTrainNo(index: number): string {
 }
 
 export function generateTrains(count: number = 18): TrainInfo[] {
-  const statuses: TrainInfo["status"][] = ["waiting", "checking", "departed"];
+  const statuses: TrainInfo["status"][] = ["waiting", "checking", "departed", "delayed", "waiting", "checking"];
   return Array.from({ length: count }, (_, i) => ({
     id: `train-${i}`,
     trainNo: generateTrainNo(i),
@@ -35,15 +35,19 @@ export function generateTrains(count: number = 18): TrainInfo[] {
     departureTime: generateTime(i),
     gate: gates[i % gates.length],
     platform: (i % 6) + 1,
-    status: statuses[i % 3],
+    status: statuses[i % statuses.length],
   }));
 }
 
 export function generateStats(): DailyStats {
+  const totalDepartures = 120 + Math.floor(Math.random() * 40);
+  const delayedCount = 3 + Math.floor(Math.random() * 8);
+  const onTimeRate = ((totalDepartures - delayedCount) / totalDepartures) * 100;
   return {
-    totalDepartures: 120 + Math.floor(Math.random() * 40),
-    onTimeRate: 92 + Math.random() * 7,
+    totalDepartures,
+    onTimeRate,
     currentPassengers: 8000 + Math.floor(Math.random() * 4000),
+    delayedCount,
   };
 }
 

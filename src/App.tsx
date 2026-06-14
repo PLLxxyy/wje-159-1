@@ -28,9 +28,9 @@ export default function App() {
       <div className="panel-center">
         <div className="center-title">高铁站台运行总览</div>
         <div className="center-subtitle">REAL-TIME PLATFORM OVERVIEW</div>
-        <Station3D trains={trains} selectedPlatform={selectedTrain?.platform ?? null} />
+        <Station3D trains={trains} selectedPlatform={selectedTrain?.platform ?? null} selectedTrainDelayed={selectedTrain?.status === "delayed"} />
         {selectedTrain && (
-          <div className="selected-train-info">
+          <div className={`selected-train-info ${selectedTrain.status === "delayed" ? "selected-delayed" : ""}`}>
             {selectedTrain.trainNo} / {selectedTrain.destination} / {selectedTrain.departureTime} / {selectedTrain.platform} 站台
           </div>
         )}

@@ -11,12 +11,14 @@ const statusLabel: Record<TrainInfo["status"], string> = {
   waiting: "候车",
   checking: "检票中",
   departed: "已发车",
+  delayed: "晚点",
 };
 
 const statusClass: Record<TrainInfo["status"], string> = {
   waiting: "status-waiting",
   checking: "status-checking",
   departed: "status-departed",
+  delayed: "status-delayed",
 };
 
 export default function TrainList({ trains, selectedId, onSelect }: Props) {
@@ -45,7 +47,7 @@ export default function TrainList({ trains, selectedId, onSelect }: Props) {
         {doubled.map((train, idx) => (
           <div
             key={`${train.id}-${idx}`}
-            className={`train-item ${train.id === selectedId ? "active" : ""}`}
+            className={`train-item ${train.id === selectedId ? "active" : ""} ${train.status === "delayed" ? "train-delayed" : ""}`}
             onClick={() => onSelect(train.id)}
           >
             <div>

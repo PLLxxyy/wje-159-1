@@ -5,13 +5,14 @@ export interface TrainInfo {
   departureTime: string;
   gate: string;
   platform: number;
-  status: "waiting" | "checking" | "departed";
+  status: "waiting" | "checking" | "departed" | "delayed";
 }
 
 export interface DailyStats {
   totalDepartures: number;
   onTimeRate: number;
   currentPassengers: number;
+  delayedCount: number;
 }
 
 export interface DestinationRank {

@@ -7,6 +7,7 @@ import type { TrainInfo } from "../types";
 interface Props {
   trains: TrainInfo[];
   selectedPlatform: number | null;
+  selectedTrainDelayed?: boolean;
 }
 
 const PLATFORM_COUNT = 6;
@@ -15,11 +16,12 @@ const PLATFORM_WIDTH = 2.0;
 const PLATFORM_LENGTH = 14;
 const TRACK_WIDTH = 0.08;
 
-function Platform({ index, isSelected }: { index: number; isSelected: boolean }) {
+function Platform({ index, isSelected, isDelayed }: { index: number; isSelected: boolean; isDelayed: boolean }) {
   const ref = useRef<THREE.Group>(null);
   const glowRef = useRef<THREE.Mesh>(null);
 
   const z = (index - (PLATFORM_COUNT - 1) / 2) * PLATFORM_SPACING;
+  const glowColor = isDelayed ? "#ff4444" : "#00d4ff";
 
   useFrame((_, delta) => {
     if (glowRef.current) {
@@ -58,8 +60,8 @@ function Platform({ index, isSelected }: { index: number; isSelected: boolean })
       <mesh ref={glowRef} position={[0, 0.6, 0]}>
         <boxGeometry args={[PLATFORM_LENGTH + 0.4, 0.1, PLATFORM_WIDTH + 0.4]} />
         <meshStandardMaterial
-          color="#00d4ff"
-          emissive="#00d4ff"
+          color={glowColor}
+          emissive={glowColor}
           emissiveIntensity={0}
           transparent
           opacity={0}
@@ -70,7 +72,7 @@ function Platform({ index, isSelected }: { index: number; isSelected: boolean })
       <Text
         position={[-PLATFORM_LENGTH / 2 - 0.6, 1.0, 0]}
         fontSize={0.5}
-        color={isSelected ? "#00ffaa" : "#00d4ff"}
+        color={isSelected ? (isDelayed ? "#ff6666" : "#00ffaa") : "#00d4ff"}
         anchorX="center"
         anchorY="middle"
         font={undefined}
@@ -127,18 +129,18 @@ function Tracks() {
   );
 }
 
-function TrainBox({ position, color }: { position: [number, number, number]; color: string }) {
+function TrainBox({ position, color, emissive = "#000000" }: { position: [number, number, number]; color: string; emissive?: string }) {
   return (
     <group position={position}>
       {/* Body */}
       <mesh position={[0, 0.5, 0]}>
         <boxGeometry args={[3.5, 0.55, 0.9]} />
-        <meshStandardMaterial color={color} roughness={0.4} metalness={0.3} />
+        <meshStandardMaterial color={color} roughness={0.4} metalness={0.3} emissive={emissive} emissiveIntensity={emissive !== "#000000" ? 0.4 : 0} />
       </mesh>
       {/* Roof */}
       <mesh position={[0, 0.85, 0]}>
         <boxGeometry args={[3.6, 0.1, 1.0]} />
-        <meshStandardMaterial color={color} roughness={0.3} metalness={0.4} />
+        <meshStandardMaterial color={color} roughness={0.3} metalness={0.4} emissive={emissive} emissiveIntensity={emissive !== "#000000" ? 0.3 : 0} />
       </mesh>
       {/* Front windshield */}
       <mesh position={[1.7, 0.55, 0]}>
@@ -158,16 +160,25 @@ function TrainBox({ position, color }: { position: [number, number, number]; col
 
 function Trains({ trains }: { trains: TrainInfo[] }) {
   const trainPositions = useMemo(() => {
-    const positions: { train: TrainInfo; pos: [number, number, number]; color: string }[] = [];
+    const positions: { train: TrainInfo; pos: [number, number, number]; color: string; emissive: string }[] = [];
     trains.forEach((train) => {
       const z = (train.platform - 1 - (PLATFORM_COUNT - 1) / 2) * PLATFORM_SPACING;
       if (train.status !== "departed") {
         const numericId = Number(train.id.replace(/\D/g, "")) || 0;
         const x = ((numericId * 37) % 100) / 100 * 6 - 3;
+        let color = "#2a3a6a";
+        let emissive = "#000000";
+        if (train.status === "checking") {
+          color = "#1a6b3a";
+        } else if (train.status === "delayed") {
+          color = "#8b1a1a";
+          emissive = "#ff2222";
+        }
         positions.push({
           train,
           pos: [x, 0.15, z],
-          color: train.status === "checking" ? "#1a6b3a" : "#2a3a6a",
+          color,
+          emissive,
         });
       }
     });
@@ -177,7 +188,7 @@ function Trains({ trains }: { trains: TrainInfo[] }) {
   return (
     <group>
       {trainPositions.map((tp, i) => (
-        <TrainBox key={`${tp.train.id}-${i}`} position={tp.pos} color={tp.color} />
+        <TrainBox key={`${tp.train.id}-${i}`} position={tp.pos} color={tp.color} emissive={tp.emissive} />
       ))}
     </group>
   );
@@ -222,7 +233,7 @@ function Roof() {
   );
 }
 
-function Scene({ trains, selectedPlatform }: Props) {
+function Scene({ trains, selectedPlatform, selectedTrainDelayed }: Props) {
   return (
     <>
       <ambientLight intensity={0.3} />
@@ -238,6 +249,7 @@ function Scene({ trains, selectedPlatform }: Props) {
           key={i}
           index={i}
           isSelected={selectedPlatform === i + 1}
+          isDelayed={selectedPlatform === i + 1 && !!selectedTrainDelayed}
         />
       ))}
       <Trains trains={trains} />
@@ -258,13 +270,13 @@ function Scene({ trains, selectedPlatform }: Props) {
   );
 }
 
-export default function Station3D({ trains, selectedPlatform }: Props) {
+export default function Station3D({ trains, selectedPlatform, selectedTrainDelayed }: Props) {
   return (
     <Canvas
       camera={{ position: [12, 10, 12], fov: 50, near: 0.1, far: 100 }}
       style={{ width: "100%", height: "100%", background: "transparent" }}
     >
-      <Scene trains={trains} selectedPlatform={selectedPlatform} />
+      <Scene trains={trains} selectedPlatform={selectedPlatform} selectedTrainDelayed={selectedTrainDelayed} />
     </Canvas>
   );
 }
